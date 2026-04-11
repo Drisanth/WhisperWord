@@ -38,6 +38,8 @@ export interface GameState {
     currentTurnPlayerId: string | null;
     turnEndTime: number | null;
     votes: Record<string, string>; 
+    pastImposters?: Record<string, number>;
+    turnOrder?: string[];
 }
 
 interface GameStore {
@@ -48,6 +50,8 @@ interface GameStore {
     
     gameState: GameState | null;
     isConnected: boolean;
+    socketId?: string | null;
+    isSpectator?: boolean;
 
     setPlayerInfo: (id: string, name: string, avatar: string, token: string) => void;
     setGameState: (state: GameState | null) => void;

@@ -10,6 +10,7 @@ export default function VotingPhase() {
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
   const [hasVoted, setHasVoted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
+  const isHost = gameState?.players.find(p => p.playerId === playerId)?.isHost;
 
   useEffect(() => {
     if (!gameState?.turnEndTime || hasVoted) return;
@@ -85,11 +86,20 @@ export default function VotingPhase() {
           </motion.button>
         </div>
       ) : (
-        <motion.div initial={{opacity:0, scale:0.8}} animate={{opacity:1, scale:1}} className="flex flex-col items-center gap-6 mt-16 bg-white/5 border border-white/10 p-12 rounded-[40px] backdrop-blur-xl">
+        <motion.div initial={{opacity:0, scale:0.8}} animate={{opacity:1, scale:1}} className="flex flex-col items-center gap-6 mt-16 bg-white/5 border border-white/10 p-12 rounded-[40px] backdrop-blur-xl relative">
            <CheckCircle2 size={64} className="text-emerald-400" />
            <h2 className="text-2xl md:text-3xl font-bold text-white">Vote Submitted</h2>
            <p className="text-zinc-400 text-lg">Waiting for other players...</p>
         </motion.div>
+      )}
+
+      {isHost && (
+         <button 
+           onClick={() => socket?.emit('end_voting', { roomId: gameState.roomId, playerId })}
+           className="absolute top-4 right-4 md:top-8 md:right-8 bg-rose-600/80 hover:bg-rose-500 text-white text-xs md:text-sm font-bold py-2 md:py-3 px-4 md:px-6 rounded-full border border-rose-500/50 shadow-xl transition-all"
+         >
+            FORCE END VOTING
+         </button>
       )}
     </div>
   );

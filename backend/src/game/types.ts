@@ -9,6 +9,7 @@ export interface Player {
     fakeHint?: string;  // Hint for imposters if enabled
     isConnected: boolean;
     socketId?: string | null;
+    isSpectator?: boolean;
 }
 
 export type GamePhase = 'LOBBY' | 'ROLE_ASSIGNMENT' | 'DESCRIPTION' | 'VOTING' | 'RESULT' | 'NEXT_ROUND' | 'END_GAME';

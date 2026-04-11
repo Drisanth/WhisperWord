@@ -96,6 +96,18 @@ export function configureSockets(server: HttpServer) {
              if (state) io.to(state.roomId).emit('room_updated', state);
         });
 
+        socket.on('end_voting', async (data) => {
+             try {
+                const state = await GameManager.getGameState(data.roomId);
+                if (state && state.phase === 'VOTING' && state.players.find((p: any) => p.playerId === data.playerId)?.isHost) {
+                    state.phase = 'RESULT';
+                    GameManager.handleScoring(state);
+                    await GameManager.saveGameState(data.roomId, state);
+                    io.to(data.roomId).emit('room_updated', state);
+                }
+             } catch(err: any) {}
+        });
+
         socket.on('kick_player', async (data) => {
             try {
                 const state = await GameManager.getGameState(data.roomId);

@@ -76,10 +76,15 @@ export class GameManager {
             throw new Error('Room is full');
         }
 
+        const isGameActive = state.phase !== 'LOBBY' && state.phase !== 'END_GAME' && state.phase !== 'NEXT_ROUND';
+
         if (isRejoining) {
             const index = state.players.findIndex(p => p.playerId === player.playerId);
             state.players[index].isConnected = true;
             state.players[index].socketId = player.socketId;
+            if (state.players[index].isSpectator === undefined) {
+                state.players[index].isSpectator = isGameActive;
+            }
         } else {
             const newPlayer: Player = {
                 playerId: player.playerId || crypto.randomUUID(),
@@ -89,7 +94,8 @@ export class GameManager {
                 isImposter: false,
                 score: 0,
                 isConnected: true,
-                socketId: player.socketId
+                socketId: player.socketId,
+                isSpectator: isGameActive
             };
             state.players.push(newPlayer);
         }
@@ -131,8 +137,8 @@ export class GameManager {
 
         // Force evaluation of voting phase if a player abandoned the game
         if (state.phase === 'VOTING') {
-            const activePlayers = state.players.filter(p => p.isConnected);
-            if (Object.keys(state.votes).length >= activePlayers.length) {
+            const activePlayers = state.players.filter(p => p.isConnected && !p.isSpectator);
+            if (activePlayers.length > 0 && Object.keys(state.votes).length >= activePlayers.length) {
                 state.phase = 'RESULT';
                 this.handleScoring(state);
             }
@@ -163,7 +169,7 @@ export class GameManager {
         }
 
         if (state.phase === 'VOTING') {
-            const activePlayers = state.players.filter(p => p.isConnected);
+            const activePlayers = state.players.filter(p => p.isConnected && !p.isSpectator);
             if (activePlayers.length > 0 && Object.keys(state.votes).length >= activePlayers.length) {
                 state.phase = 'RESULT';
                 this.handleScoring(state);
@@ -196,6 +202,7 @@ export class GameManager {
         // Reset roles
         state.players.forEach(p => { 
             p.isImposter = false; 
+            p.isSpectator = false; // Join the round!
             delete p.word; 
             delete p.fakeHint; 
         });
@@ -312,7 +319,7 @@ export class GameManager {
         state.votes[voterId] = votedId;
 
         // Check if all voted
-        const activePlayers = state.players.filter(p => p.isConnected);
+        const activePlayers = state.players.filter(p => p.isConnected && !p.isSpectator);
         if (Object.keys(state.votes).length >= activePlayers.length) {
             state.phase = 'RESULT';
             this.handleScoring(state);
