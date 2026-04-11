@@ -20,7 +20,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     const roomId = useGameStore(state => state.gameState?.roomId);
 
     useEffect(() => {
-        const socketInstance = io(process.env.NEXT_PUBLIC_API_URL);
+        const socketInstance = io(process.env.NEXT_PUBLIC_API_URL || 'https://whisperword-backend.onrender.com');
 
         socketInstance.on('connect', () => {
             setConnected(true);
