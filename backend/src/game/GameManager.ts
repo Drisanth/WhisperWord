@@ -40,7 +40,7 @@ export class GameManager {
             maxPlayers: 8,
             totalRounds: 5,
             turnTimerSeconds: 20,
-            category: 'mixed',
+            category: 'general',
             difficulty: 'medium',
             multipleImposters: false,
             fakeHintMode: false,
@@ -229,7 +229,9 @@ export class GameManager {
             eligiblePlayers = eligiblePlayers.filter(p => p.playerId !== chosen.playerId);
         }
 
-        const word = getRandomWord(state.settings.category);
+        if (!state.usedWords) state.usedWords = [];
+        const word = getRandomWord(state.settings.category, state.settings.difficulty, state.usedWords);
+        state.usedWords.push(word);
 
         state.players.forEach(p => {
             if (imposters.includes(p.playerId)) {

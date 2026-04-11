@@ -45,4 +45,5 @@ export interface GameState {
     votes: Record<string, string>; // { voterPlayerId: votedPlayerId }
     pastImposters?: Record<string, number>;
     turnOrder?: string[];
+    usedWords?: string[];
 }

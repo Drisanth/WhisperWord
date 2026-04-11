@@ -97,13 +97,25 @@ export default function Lobby() {
                 <span className="font-medium text-zinc-400">Category</span>
                 {isHost ? (
                     <select value={gameState.settings.category} onChange={e => socket?.emit('update_settings', { roomId, playerId, settings: { category: e.target.value } })} className="bg-zinc-800 text-white rounded p-1 text-sm border border-white/20 outline-none">
-                       <option value="mixed">Mixed</option>
+                       <option value="general">General</option>
                        <option value="animals">Animals</option>
-                       <option value="easy">Easy</option>
-                       <option value="hard">Hard</option>
+                       <option value="food">Food</option>
+                       <option value="locations">Locations</option>
                     </select>
                 ) : (
                     <span className="font-mono text-white text-lg capitalize">{gameState.settings.category}</span>
+                )}
+             </div>
+             <div className="flex justify-between items-center border-b border-white/5 py-3">
+                <span className="font-medium text-zinc-400">Difficulty</span>
+                {isHost ? (
+                    <select value={gameState.settings.difficulty} onChange={e => socket?.emit('update_settings', { roomId, playerId, settings: { difficulty: e.target.value } })} className="bg-zinc-800 text-white rounded p-1 text-sm border border-white/20 outline-none">
+                       <option value="easy">Easy</option>
+                       <option value="medium">Medium</option>
+                       <option value="hard">Hard</option>
+                    </select>
+                ) : (
+                    <span className="font-mono text-white text-lg capitalize">{gameState.settings.difficulty}</span>
                 )}
              </div>
              <div className="flex justify-between items-center pt-3">

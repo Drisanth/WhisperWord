@@ -24,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-black text-slate-50 antialiased selection:bg-indigo-500/30`}>
+    <html lang="en" className="dark overflow-x-hidden">
+      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-black text-slate-50 antialiased selection:bg-indigo-500/30 overflow-x-hidden`}>
         <SocketProvider>
           {children}
         </SocketProvider>
