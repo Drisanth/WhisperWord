@@ -10,6 +10,7 @@ export interface Player {
     word?: string;      
     fakeHint?: string;  
     isConnected: boolean;
+    isSpectator?: boolean;
 }
 
 export type GamePhase = 'LOBBY' | 'ROLE_ASSIGNMENT' | 'DESCRIPTION' | 'VOTING' | 'RESULT' | 'NEXT_ROUND' | 'END_GAME';
