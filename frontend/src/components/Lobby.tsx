@@ -27,7 +27,7 @@ export default function Lobby() {
   if (!gameState) return null;
 
   return (
-    <div className="relative z-10 p-8 max-w-5xl mx-auto flex flex-col md:flex-row gap-8 min-h-screen items-center">
+    <div className="relative z-10 px-4 py-6 md:p-8 max-w-5xl mx-auto flex flex-col md:flex-row gap-6 w-full items-center">
       <div className="flex-1 w-full bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-3xl overflow-hidden self-stretch flex flex-col">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold flex items-center gap-2"><Users className="text-indigo-400" /> Players {gameState.players.length}/{gameState.settings.maxPlayers}</h2>
@@ -52,8 +52,11 @@ export default function Lobby() {
                   </p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
                 {p.isHost && <span className="text-[10px] uppercase tracking-wider bg-yellow-500/10 text-yellow-500 px-2.5 py-1 rounded-md font-bold border border-yellow-500/20">HOST</span>}
+                {isHost && !p.isHost && (
+                   <button onClick={() => socket?.emit('kick_player', { roomId, playerId, targetId: p.playerId })} className="text-[10px] uppercase tracking-wider bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 px-2.5 py-1 rounded-md font-bold border border-rose-500/20 transition-all">KICK</button>
+                )}
               </div>
             </motion.div>
           ))}

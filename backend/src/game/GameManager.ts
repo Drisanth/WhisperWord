@@ -120,10 +120,22 @@ export class GameManager {
         state.players[playerIndex].isConnected = false;
         state.players[playerIndex].socketId = null;
 
+        // Optional: If they are host, handle host migration
         if (state.players[playerIndex].isHost) {
-            state.players[playerIndex].isHost = false;
-            const nextHost = state.players.find(p => p.isConnected);
-            if (nextHost) nextHost.isHost = true;
+            const newHost = state.players.find(p => p.isConnected && p.playerId !== playerId);
+            if (newHost) {
+                newHost.isHost = true;
+                state.players[playerIndex].isHost = false;
+            }
+        }
+
+        // Force evaluation of voting phase if a player abandoned the game
+        if (state.phase === 'VOTING') {
+            const activePlayers = state.players.filter(p => p.isConnected);
+            if (Object.keys(state.votes).length >= activePlayers.length) {
+                state.phase = 'RESULT';
+                this.handleScoring(state);
+            }
         }
 
         await this.saveGameState(roomId, state);
@@ -193,6 +205,22 @@ export class GameManager {
 
         state.imposterIds = imposters;
         state.currentWord = word;
+        
+        // Randomise turn order
+        let turnOrder = state.players.filter(p => p.isConnected).map(p => p.playerId);
+        for (let i = turnOrder.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [turnOrder[i], turnOrder[j]] = [turnOrder[j], turnOrder[i]];
+        }
+        
+        // Ensure imposter is not first
+        if (imposters.includes(turnOrder[0])) {
+            const nonImposterIndex = turnOrder.findIndex(id => !imposters.includes(id));
+            if (nonImposterIndex > -1) {
+                [turnOrder[0], turnOrder[nonImposterIndex]] = [turnOrder[nonImposterIndex], turnOrder[0]];
+            }
+        }
+        state.turnOrder = turnOrder;
 
         await this.saveGameState(state.roomId, state);
         return state;
@@ -204,9 +232,7 @@ export class GameManager {
         if (state.players.length === 0) return null;
 
         state.phase = 'DESCRIPTION';
-        // Pick first player
-        const firstPlayer = state.players[0];
-        state.currentTurnPlayerId = firstPlayer ? firstPlayer.playerId : null;
+        state.currentTurnPlayerId = state.turnOrder![0];
         state.turnEndTime = Date.now() + (state.settings.turnTimerSeconds * 1000);
         
         await this.saveGameState(roomId, state);
@@ -221,20 +247,30 @@ export class GameManager {
         state.descriptions.push({ playerId, text });
 
         // Move to next player
-        const currentIndex = state.players.findIndex(p => p.playerId === playerId);
-        if (currentIndex < state.players.length - 1) {
-            state.currentTurnPlayerId = state.players[currentIndex + 1].playerId;
+        const currentIndex = state.turnOrder!.indexOf(playerId);
+        if (currentIndex < state.turnOrder!.length - 1) {
+            state.currentTurnPlayerId = state.turnOrder![currentIndex + 1];
             state.turnEndTime = Date.now() + (state.settings.turnTimerSeconds * 1000);
             await this.saveGameState(roomId, state);
             return { state, isNextPhase: false };
         } else {
-            // All players done
-            state.phase = 'VOTING';
-            state.currentTurnPlayerId = null;
-            state.turnEndTime = Date.now() + (state.settings.turnTimerSeconds * 1000); // voting timer
+            // All players done, go to PRE_VOTING state in DESCRIPTION phase
+            state.currentTurnPlayerId = 'DONE';
+            state.turnEndTime = Date.now() + 10000; // 10s delay before voting
             await this.saveGameState(roomId, state);
-            return { state, isNextPhase: true };
+            return { state, isNextPhase: false };
         }
+    }
+
+    static async startVotingPhase(roomId: string): Promise<GameState | null> {
+        const state = await this.getGameState(roomId);
+        if (!state || state.phase !== 'DESCRIPTION') return null;
+        
+        state.phase = 'VOTING';
+        state.currentTurnPlayerId = null;
+        state.turnEndTime = Date.now() + (state.settings.turnTimerSeconds * 1000); // voting timer
+        await this.saveGameState(roomId, state);
+        return state;
     }
 
     static async submitVote(roomId: string, voterId: string, votedId: string): Promise<{state: GameState, isResultPhase: boolean} | null> {
@@ -244,7 +280,8 @@ export class GameManager {
         state.votes[voterId] = votedId;
 
         // Check if all voted
-        if (Object.keys(state.votes).length === state.players.length) {
+        const activePlayers = state.players.filter(p => p.isConnected);
+        if (Object.keys(state.votes).length >= activePlayers.length) {
             state.phase = 'RESULT';
             this.handleScoring(state);
             await this.saveGameState(roomId, state);

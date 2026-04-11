@@ -43,4 +43,5 @@ export interface GameState {
     turnEndTime: number | null;
     votes: Record<string, string>; // { voterPlayerId: votedPlayerId }
     pastImposters?: Record<string, number>;
+    turnOrder?: string[];
 }

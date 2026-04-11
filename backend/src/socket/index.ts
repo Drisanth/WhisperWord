@@ -91,6 +91,21 @@ export function configureSockets(server: HttpServer) {
             }
         });
 
+        socket.on('start_voting', async (data) => {
+             const state = await GameManager.startVotingPhase(data.roomId);
+             if (state) io.to(state.roomId).emit('room_updated', state);
+        });
+
+        socket.on('kick_player', async (data) => {
+            try {
+                const state = await GameManager.getGameState(data.roomId);
+                if (state && state.players.find((p: any) => p.playerId === data.playerId)?.isHost) {
+                    const newState = await GameManager.leaveRoom(data.roomId, data.targetId);
+                    if (newState) io.to(data.roomId).emit('room_updated', newState);
+                }
+            } catch (err: any) {}
+        });
+
         socket.on('submit_vote', async (data) => {
             try {
                 const result = await GameManager.submitVote(data.roomId, data.voterId, data.votedId);
@@ -140,16 +155,11 @@ export function configureSockets(server: HttpServer) {
             } catch(err: any) {}
         });
 
-        // WebRTC Signaling
         socket.on('webrtc_signal', (data) => {
             // Forward signal to target player via their socketId
-            // A more robust way is mapping playerId to socketId. 
-            // In a small room, broadcasting to the room is easiest for prototype, but we can filter by target.
-            // data should contain { to: targetSocketId, ...signalData }
-            // If we don't track socketIds strictly in this scope, we can broadcast to room and let clients filter.
             socket.to(data.roomId).emit('webrtc_signal', {
-                 from: data.fromPlayerId,
-                 to: data.toPlayerId,
+                 fromPlayerId: data.fromPlayerId,
+                 toPlayerId: data.toPlayerId,
                  signal: data.signal
             });
         });

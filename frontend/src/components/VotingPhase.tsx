@@ -38,8 +38,8 @@ export default function VotingPhase() {
   if (!gameState) return null;
 
   return (
-    <div className="flex flex-col items-center max-w-4xl mx-auto w-full min-h-screen py-12 px-4 relative z-10">
-      <div className="text-center mb-10">
+    <div className="flex flex-col items-center max-w-4xl mx-auto w-full min-h-full py-8 md:py-12 px-2 md:px-4 relative z-10">
+      <div className="text-center mb-8 md:mb-10">
          <h1 className="text-4xl md:text-5xl font-black mb-4 tracking-tight drop-shadow-lg text-rose-50">Vote the Imposter</h1>
          <div className="inline-flex items-center gap-2 bg-indigo-600/20 text-indigo-300 font-mono text-xl font-bold px-6 py-2 rounded-full border border-indigo-500/30">
            <Clock size={20} /> {timeLeft}s remaining

@@ -16,7 +16,7 @@ export default function LeaderboardPhase() {
   };
 
   return (
-     <div className="flex flex-col items-center justify-center min-h-screen pt-20 pb-10 relative z-10 w-full max-w-5xl mx-auto px-4">
+     <div className="flex flex-col items-center justify-center min-h-full py-10 relative z-10 w-full max-w-5xl mx-auto px-4">
         <motion.h1 initial={{y:-50, opacity:0}} animate={{y:0, opacity:1}} className="text-5xl md:text-7xl font-black mb-16 tracking-tight text-white drop-shadow-2xl text-center">FINAL SCORES</motion.h1>
         
         {/* Podium */}
@@ -54,6 +54,18 @@ export default function LeaderboardPhase() {
                </motion.div>
             )}
         </div>
+
+        {/* Other Players List */}
+        {sortedPlayers.length > 3 && (
+            <div className="w-full flex flex-col gap-3 mb-16 max-w-sm">
+                {sortedPlayers.slice(3).map((p, index) => (
+                   <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} transition={{delay: 3 + (index * 0.2)}} key={p.playerId} className="bg-white/5 border border-white/10 p-4 rounded-xl flex justify-between items-center w-full shadow-lg">
+                      <span className="font-bold text-lg text-zinc-300"><span className="text-zinc-500 mr-2">#{index + 4}</span> {p.username}</span>
+                      <span className="font-mono text-zinc-400 font-bold">{p.score} pts</span>
+                   </motion.div>
+                ))}
+            </div>
+        )}
 
         {/* Start Again button */}
         {isHost ? (
