@@ -100,7 +100,7 @@ export function configureSockets(server: HttpServer) {
             try {
                 const state = await GameManager.getGameState(data.roomId);
                 if (state && state.players.find((p: any) => p.playerId === data.playerId)?.isHost) {
-                    const newState = await GameManager.leaveRoom(data.roomId, data.targetId);
+                    const newState = await GameManager.kickPlayer(data.roomId, data.targetId);
                     if (newState) io.to(data.roomId).emit('room_updated', newState);
                 }
             } catch (err: any) {}

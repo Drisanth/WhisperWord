@@ -142,6 +142,38 @@ export class GameManager {
         return state;
     }
 
+    static async kickPlayer(roomId: string, targetId: string): Promise<GameState | null> {
+        const state = await this.getGameState(roomId);
+        if (!state) return null;
+
+        // Completely remove player
+        state.players = state.players.filter(p => p.playerId !== targetId);
+        
+        if (state.turnOrder) {
+            state.turnOrder = state.turnOrder.filter(id => id !== targetId);
+        }
+
+        // Auto-resolve stuck phases if they were removed
+        if (state.phase === 'DESCRIPTION' && state.currentTurnPlayerId === targetId) {
+             if (state.turnOrder && state.turnOrder.length > 0) {
+                 state.currentTurnPlayerId = state.turnOrder[0]; // Revert to active person or next
+             } else {
+                 state.currentTurnPlayerId = 'DONE';
+             }
+        }
+
+        if (state.phase === 'VOTING') {
+            const activePlayers = state.players.filter(p => p.isConnected);
+            if (activePlayers.length > 0 && Object.keys(state.votes).length >= activePlayers.length) {
+                state.phase = 'RESULT';
+                this.handleScoring(state);
+            }
+        }
+
+        await this.saveGameState(roomId, state);
+        return state;
+    }
+
     static async startGame(roomId: string, playerId: string): Promise<GameState | null> {
         const state = await this.getGameState(roomId);
         if (!state) return null;
