@@ -56,3 +56,5 @@ backend/build/
 .vscode/
 *.swp
 *.swo
+
+DEPLOYMENT.md
