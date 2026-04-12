@@ -51,9 +51,22 @@ export function useVoiceChat(socket: Socket | null, roomId: string | undefined, 
         if (!audioRefs.current[peerId]) {
            const audio = new Audio();
            audio.autoplay = true;
+           audio.playsInline = true; // Required for mobile WebRTC
            audioRefs.current[peerId] = audio;
         }
         audioRefs.current[peerId].srcObject = event.streams[0];
+        
+        // Android/iOS strict autoplay policy bypass
+        audioRefs.current[peerId].play().catch(err => {
+             console.warn("Autoplay blocked, waiting for user interaction:", err.message);
+             const unlockAudio = () => {
+                 audioRefs.current[peerId]?.play().catch(e => console.error("Audio unlock failed in sub-call", e));
+                 document.removeEventListener('click', unlockAudio);
+                 document.removeEventListener('touchstart', unlockAudio);
+             };
+             document.addEventListener('click', unlockAudio);
+             document.addEventListener('touchstart', unlockAudio);
+        });
       };
 
       if (initiator) {
@@ -92,6 +105,15 @@ export function useVoiceChat(socket: Socket | null, roomId: string | undefined, 
 
     return () => {
       socket.off('webrtc_signal', handleSignal);
+      
+      // Memory cleanup for disconnected components
+      Object.values(peers.current).forEach(pc => pc.close());
+      peers.current = {};
+      Object.values(audioRefs.current).forEach(audio => {
+          audio.pause();
+          audio.srcObject = null;
+      });
+      audioRefs.current = {};
     };
   }, [socket, myPlayerId, roomId]);
 
