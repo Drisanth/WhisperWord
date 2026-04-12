@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { useRouter, useParams } from 'next/navigation';
@@ -19,12 +19,34 @@ export default function RoomPage() {
   const [isReady, setIsReady] = useState(false);
   const { micEnabled, toggleMic } = useVoiceChat(socket, roomId, playerId);
 
+  const hasReconnected = useRef(false);
+
   useEffect(() => {
-    if (socket && playerId) {
-       socket.emit('register_session', { roomId, playerId });
+    if (socket && playerId && !hasReconnected.current) {
+        hasReconnected.current = true;
+        
+        if (!gameState) {
+             const username = useGameStore.getState().username;
+             const avatar = useGameStore.getState().avatar;
+             
+             socket.emit('join_room', { roomId, playerId, username, avatar }, (res: any) => {
+                 if (res.success) {
+                     useGameStore.getState().setGameState(res.state);
+                     socket.emit('register_session', { roomId, playerId });
+                 } else {
+                     // If room doesn't exist or game rejected them, clear stored identity
+                     useGameStore.getState().setPlayerInfo('', '', '', '');
+                 }
+                 setIsReady(true);
+             });
+        } else {
+             socket.emit('register_session', { roomId, playerId });
+             setIsReady(true);
+        }
+    } else if (!playerId && socket) {
+        setIsReady(true);
     }
-    setIsReady(true);
-  }, [playerId, roomId, socket]);
+  }, [playerId, roomId, socket, gameState]);
 
   if (!isReady) {
     return <div className="flex h-screen items-center justify-center text-zinc-400 bg-black">Loading...</div>;

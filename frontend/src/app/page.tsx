@@ -13,8 +13,13 @@ export default function LandingPage() {
   const [error, setError] = useState('');
   const { socket } = useSocket();
   const setPlayerInfo = useGameStore(state => state.setPlayerInfo);
+  const storedUsername = useGameStore(state => state.username);
   const isConnected = useGameStore(state => state.isConnected);
   const router = useRouter();
+
+  useEffect(() => {
+     if (storedUsername && !username) setUsername(storedUsername);
+  }, [storedUsername]);
 
   const handleCreateRoom = () => {
     if (!username) return setError('Please enter a username');

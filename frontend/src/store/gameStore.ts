@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Player {
     playerId: string;
@@ -59,16 +60,29 @@ interface GameStore {
     setConnected: (status: boolean) => void;
 }
 
-export const useGameStore = create<GameStore>((set) => ({
-    playerId: null,
-    username: null,
-    avatar: null,
-    sessionToken: null,
-    
-    gameState: null,
-    isConnected: false,
+export const useGameStore = create<GameStore>()(
+  persist(
+    (set) => ({
+      playerId: null,
+      username: null,
+      avatar: null,
+      sessionToken: null,
+      
+      gameState: null,
+      isConnected: false,
 
-    setPlayerInfo: (id, name, avatar, token) => set({ playerId: id, username: name, avatar, sessionToken: token }),
-    setGameState: (state) => set({ gameState: state }),
-    setConnected: (status) => set({ isConnected: status }),
-}));
+      setPlayerInfo: (id, name, avatar, token) => set({ playerId: id, username: name, avatar, sessionToken: token }),
+      setGameState: (state) => set({ gameState: state }),
+      setConnected: (status) => set({ isConnected: status }),
+    }),
+    {
+      name: 'whisperword-session',
+      partialize: (state) => ({ 
+        playerId: state.playerId, 
+        username: state.username, 
+        avatar: state.avatar, 
+        sessionToken: state.sessionToken 
+      }),
+    }
+  )
+);
