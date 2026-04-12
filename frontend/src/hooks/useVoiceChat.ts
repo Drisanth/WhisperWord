@@ -49,9 +49,10 @@ export function useVoiceChat(socket: Socket | null, roomId: string | undefined, 
 
       pc.ontrack = (event) => {
         if (!audioRefs.current[peerId]) {
-           const audio = new Audio();
+           const audio = document.createElement('audio');
            audio.autoplay = true;
            audio.setAttribute('playsinline', 'true'); // Required for mobile WebRTC, bypass TS lint
+           document.body.appendChild(audio);
            audioRefs.current[peerId] = audio;
         }
         audioRefs.current[peerId].srcObject = event.streams[0];
@@ -112,6 +113,7 @@ export function useVoiceChat(socket: Socket | null, roomId: string | undefined, 
       Object.values(audioRefs.current).forEach(audio => {
           audio.pause();
           audio.srcObject = null;
+          if (audio.parentNode) audio.parentNode.removeChild(audio);
       });
       audioRefs.current = {};
     };
