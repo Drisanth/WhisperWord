@@ -4,11 +4,12 @@ import { useEffect, useState, useRef } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { useRouter, useParams } from 'next/navigation';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic, MicOff, Info } from 'lucide-react';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
 import Lobby from '@/components/Lobby';
 import GameBoard from '@/components/GameBoard';
 import JoinModal from '@/components/JoinModal';
+import RulesModal from '@/components/RulesModal';
 
 export default function RoomPage() {
   const { gameState, playerId } = useGameStore();
@@ -17,6 +18,7 @@ export default function RoomPage() {
   const params = useParams();
   const roomId = params.roomId as string;
   const [isReady, setIsReady] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const { micEnabled, toggleMic } = useVoiceChat(socket, roomId, playerId);
 
   const hasReconnected = useRef(false);
@@ -67,6 +69,8 @@ export default function RoomPage() {
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-600/20 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-rose-600/10 blur-[120px] rounded-full pointer-events-none" />
 
+      <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
+
       {/* Top Bar / Header */}
       <div className="flex w-full justify-between items-center p-4 md:p-6 z-50 absolute top-0 left-0 pointer-events-none">
          <div className="pointer-events-auto">
@@ -79,12 +83,21 @@ export default function RoomPage() {
                 </button>
              )}
          </div>
-         <button 
-            onClick={toggleMic} 
-            className={`pointer-events-auto p-3.5 rounded-full backdrop-blur-xl border border-white/10 transition-all ${micEnabled ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_20px_rgba(52,211,153,0.3)]' : 'bg-rose-500/20 text-rose-400 border-rose-500/30'}`}
-         >
-           {micEnabled ? <Mic size={24} /> : <MicOff size={24} />}
-         </button>
+         <div className="flex gap-3 pointer-events-auto items-center">
+             <button 
+                onClick={() => setShowRules(true)}
+                className="p-3.5 rounded-full backdrop-blur-xl border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white transition-all"
+                title="How to Play"
+             >
+                <Info size={24} />
+             </button>
+             <button 
+                onClick={toggleMic} 
+                className={`p-3.5 rounded-full backdrop-blur-xl border border-white/10 transition-all ${micEnabled ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_20px_rgba(52,211,153,0.3)]' : 'bg-rose-500/20 text-rose-400 border-rose-500/30'}`}
+             >
+               {micEnabled ? <Mic size={24} /> : <MicOff size={24} />}
+             </button>
+         </div>
       </div>
 
       <div className="flex-1 w-full pt-20">
