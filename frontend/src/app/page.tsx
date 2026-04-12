@@ -5,21 +5,34 @@ import { useRouter } from 'next/navigation';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { useGameStore } from '@/store/gameStore';
 import { motion } from 'framer-motion';
+import RulesModal from '@/components/RulesModal';
 
 export default function LandingPage() {
   const [username, setUsername] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [isJoining, setIsJoining] = useState(false);
   const [error, setError] = useState('');
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [showRulesMenu, setShowRulesMenu] = useState(false);
+  
   const { socket } = useSocket();
   const setPlayerInfo = useGameStore(state => state.setPlayerInfo);
   const storedUsername = useGameStore(state => state.username);
   const isConnected = useGameStore(state => state.isConnected);
+  const hasSeenRules = useGameStore(state => state.hasSeenRules);
+  const setHasSeenRules = useGameStore(state => state.setHasSeenRules);
   const router = useRouter();
 
   useEffect(() => {
+     setIsHydrated(true);
      if (storedUsername && !username) setUsername(storedUsername);
   }, [storedUsername]);
+
+  useEffect(() => {
+     if (isHydrated && !hasSeenRules) {
+        setShowRulesMenu(true);
+     }
+  }, [isHydrated, hasSeenRules]);
 
   const handleCreateRoom = () => {
     if (!username) return setError('Please enter a username');
@@ -59,9 +72,17 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 relative overflow-hidden bg-black font-[family-name:var(--font-geist-sans)]">
+    <div className="flex min-h-screen items-center justify-center p-4 relative bg-black font-[family-name:var(--font-geist-sans)]">
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-600/30 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-rose-600/20 blur-[120px] rounded-full pointer-events-none" />
+
+      <RulesModal 
+         isOpen={showRulesMenu} 
+         onClose={() => {
+            setShowRulesMenu(false);
+            setHasSeenRules(true);
+         }} 
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}

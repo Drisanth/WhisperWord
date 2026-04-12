@@ -54,10 +54,12 @@ interface GameStore {
     isConnected: boolean;
     socketId?: string | null;
     isSpectator?: boolean;
+    hasSeenRules: boolean;
 
     setPlayerInfo: (id: string, name: string, avatar: string, token: string) => void;
     setGameState: (state: GameState | null) => void;
     setConnected: (status: boolean) => void;
+    setHasSeenRules: (seen: boolean) => void;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -70,10 +72,12 @@ export const useGameStore = create<GameStore>()(
       
       gameState: null,
       isConnected: false,
+      hasSeenRules: false,
 
       setPlayerInfo: (id, name, avatar, token) => set({ playerId: id, username: name, avatar, sessionToken: token }),
       setGameState: (state) => set({ gameState: state }),
       setConnected: (status) => set({ isConnected: status }),
+      setHasSeenRules: (seen) => set({ hasSeenRules: seen }),
     }),
     {
       name: 'whisperword-session',
@@ -81,7 +85,8 @@ export const useGameStore = create<GameStore>()(
         playerId: state.playerId, 
         username: state.username, 
         avatar: state.avatar, 
-        sessionToken: state.sessionToken 
+        sessionToken: state.sessionToken,
+        hasSeenRules: state.hasSeenRules
       }),
     }
   )
