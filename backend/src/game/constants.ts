@@ -1,24 +1,119 @@
 export const WORD_DICTIONARY: Record<string, Record<string, [string, string][]>> = {
-    general: {
-        easy: [['car', 'bus'], ['sun', 'moon'], ['tree', 'bush'], ['book', 'magazine'], ['shoe', 'boot'], ['door', 'window'], ['water', 'juice'], ['fire', 'flame'], ['star', 'planet'], ['road', 'path'], ['cloud', 'rain'], ['snow', 'ice'], ['phone', 'tablet'], ['desk', 'table'], ['chair', 'sofa']],
-        medium: [['computer', 'laptop'], ['ocean', 'sea'], ['guitar', 'piano'], ['mountain', 'hill'], ['wizard', 'witch'], ['clock', 'watch'], ['bridge', 'tunnel'], ['castle', 'fortress'], ['forest', 'jungle'], ['island', 'peninsula'], ['rocket', 'spaceship'], ['engine', 'motor'], ['glasses', 'goggles'], ['ladder', 'stairs']],
-        hard: [['quantum', 'atomic'], ['metaphor', 'simile'], ['paradox', 'enigma'], ['nostalgia', 'memory'], ['ephemeral', 'fleeting'], ['labyrinth', 'maze'], ['algorithm', 'formula'], ['philosophy', 'ideology'], ['symphony', 'orchestra'], ['renaissance', 'antiquity'], ['silhouette', 'shadow'], ['tapestry', 'mosaic']]
-    },
-    animals: {
-        easy: [['cat', 'dog'], ['cow', 'pig'], ['horse', 'donkey'], ['bear', 'wolf'], ['lion', 'tiger'], ['duck', 'goose'], ['frog', 'toad'], ['snake', 'lizard'], ['mouse', 'rat'], ['sheep', 'goat'], ['deer', 'elk']],
-        medium: [['elephant', 'rhino'], ['dolphin', 'whale'], ['penguin', 'seal'], ['kangaroo', 'wallaby'], ['giraffe', 'camel'], ['octopus', 'squid'], ['monkey', 'ape'], ['zebra', 'gazelle'], ['panda', 'koala'], ['hippo', 'manatee']],
-        hard: [['platypus', 'beaver'], ['chameleon', 'iguana'], ['armadillo', 'pangolin'], ['porcupine', 'hedgehog'], ['axolotl', 'salamander'], ['sloth', 'lemur'], ['narwhal', 'beluga'], ['wolverine', 'badger'], ['echidna', 'platypus']]
-    },
-    food: {
-         easy: [['apple', 'pear'], ['banana', 'orange'], ['pizza', 'burger'], ['bread', 'toast'], ['cheese', 'butter'], ['milk', 'cream'], ['water', 'soda'], ['egg', 'omelette'], ['cake', 'pie'], ['potato', 'carrot'], ['soup', 'stew']],
-         medium: [['sandwich', 'wrap'], ['hamburger', 'hotdog'], ['chocolate', 'caramel'], ['strawberry', 'raspberry'], ['pancake', 'waffle'], ['spaghetti', 'noodles'], ['sushi', 'sashimi'], ['taco', 'burrito'], ['biscuit', 'cookie'], ['sausage', 'bacon']],
-         hard: [['caviar', 'escargot'], ['tiramisu', 'cheesecake'], ['croissant', 'baguette'], ['macaron', 'éclair'], ['prosciutto', 'salami'], ['kombucha', 'kefir'], ['sourdough', 'rye'], ['bouillabaisse', 'bisque'], ['ratatouille', 'cassoulet']]
-    },
-    locations: {
-         easy: [['house', 'apartment'], ['school', 'college'], ['park', 'garden'], ['store', 'shop'], ['hospital', 'clinic'], ['farm', 'ranch'], ['city', 'town'], ['bank', 'vault'], ['beach', 'pool'], ['hotel', 'motel']],
-         medium: [['restaurant', 'cafe'], ['airport', 'station'], ['museum', 'gallery'], ['stadium', 'arena'], ['factory', 'warehouse'], ['university', 'campus'], ['cemetery', 'graveyard'], ['desert', 'tundra'], ['jungle', 'swamp'], ['prison', 'jail']],
-         hard: [['sanctuary', 'shrine'], ['observatory', 'planetarium'], ['mausoleum', 'tomb'], ['colosseum', 'amphitheater'], ['archipelago', 'peninsula'], ['monastery', 'convent'], ['metropolis', 'megalopolis'], ['chateau', 'villa'], ['labyrinth', 'catacombs']]
-    }
+  general: {
+    easy: [
+      ['car','bicycle'], ['sun','moon'], ['tree','flower'], ['book','newspaper'],
+      ['shoe','slipper'], ['door','window'], ['water','juice'], ['fire','smoke'],
+      ['star','cloud'], ['road','bridge'], ['rain','snow'], ['phone','remote'],
+      ['table','chair'], ['bed','sofa'], ['pen','pencil'], ['bag','box'],
+      ['fan','ac'], ['light','lamp'], ['cup','glass'], ['plate','bowl']
+    ],
+    medium: [
+      ['computer','typewriter'], ['ocean','lake'], ['guitar','drum'],
+      ['mountain','valley'], ['wizard','knight'], ['clock','calendar'],
+      ['bridge','road'], ['castle','palace'], ['forest','park'],
+      ['island','desert'], ['rocket','airplane'], ['engine','wheel'],
+      ['glasses','binoculars'], ['ladder','elevator'], ['camera','microscope'],
+      ['battery','generator'], ['map','compass'], ['helmet','armor'],
+      ['painting','photograph'], ['signal','noise']
+    ],
+    hard: [
+      ['illusion','hallucination'], ['metaphor','allegory'], ['paradox','contradiction'],
+      ['memory','cognition'], ['labyrinth','conundrum'], ['algorithm','heuristic'],
+      ['philosophy','epistemology'], ['symphony','harmony'],
+      ['renaissance','reformation'], ['silhouette','contour'],
+      ['tapestry','collage'], ['entropy','chaos'], ['dimension','continuum'],
+      ['axiom','theorem'], ['anomaly','irregularity'], ['abstract','concrete'],
+      ['infinity','eternity'], ['perception','intuition'], ['logic','reasoning']
+    ]
+  },
+
+  animals: {
+    easy: [
+      ['cat','rabbit'], ['cow','horse'], ['dog','wolf'],
+      ['lion','tiger'], ['duck','chicken'], ['frog','fish'],
+      ['snake','worm'], ['mouse','squirrel'], ['sheep','goat'],
+      ['deer','horse'], ['pig','boar'], ['hen','rooster']
+    ],
+    medium: [
+      ['elephant','hippo'], ['dolphin','shark'], ['penguin','duck'],
+      ['kangaroo','deer'], ['giraffe','horse'], ['octopus','jellyfish'],
+      ['monkey','lemur'], ['zebra','horse'], ['panda','bear'],
+      ['rhino','hippo'], ['falcon','eagle'], ['owl','hawk'],
+      ['crocodile','alligator'], ['seal','walrus']
+    ],
+    hard: [
+      ['platypus','otter'], ['chameleon','gecko'], ['armadillo','turtle'],
+      ['porcupine','hedgehog'], ['axolotl','salamander'], ['sloth','koala'],
+      ['narwhal','beluga'], ['wolverine','badger'], ['echidna','porcupine'],
+      ['lemur','tarsier'], ['ibis','crane'], ['antelope','gazelle'],
+      ['meerkat','mongoose'], ['tapir','boar']
+    ]
+  },
+
+  food: {
+    easy: [
+      ['apple','banana'], ['orange','mango'], ['pizza','sandwich'],
+      ['bread','rice'], ['cheese','butter'], ['milk','juice'],
+      ['egg','chicken'], ['cake','ice cream'], ['potato','tomato'],
+      ['soup','noodles'], ['tea','coffee'], ['salt','sugar']
+    ],
+    medium: [
+      ['burger','hotdog'], ['chocolate','cake'], ['strawberry','cherry'],
+      ['pancake','waffle'], ['spaghetti','macaroni'], ['sushi','roll'],
+      ['taco','wrap'], ['cookie','biscuit'], ['sausage','bacon'],
+      ['lasagna','pasta'], ['dumpling','momo'], ['fried rice','biryani'],
+      ['noodles','ramen'], ['curry','gravy']
+    ],
+    hard: [
+      ['caviar','sushi'], ['tiramisu','cheesecake'], ['croissant','baguette'],
+      ['macaron','éclair'], ['prosciutto','salami'], ['kombucha','kefir'],
+      ['sourdough','rye'], ['bouillabaisse','bisque'], ['ratatouille','cassoulet'],
+      ['tempura','katsu'], ['risotto','paella'], ['kimchi','sauerkraut'],
+      ['gazpacho','soup'], ['aioli','mayonnaise']
+    ]
+  },
+
+  locations: {
+    easy: [
+      ['house','hotel'], ['school','playground'], ['park','beach'],
+      ['shop','market'], ['hospital','pharmacy'], ['farm','barn'],
+      ['city','village'], ['bank','office'], ['pool','beach'],
+      ['station','stop'], ['road','street']
+    ],
+    medium: [
+      ['restaurant','cafe'], ['airport','bus station'], ['museum','library'],
+      ['stadium','park'], ['factory','warehouse'], ['university','school'],
+      ['cemetery','church'], ['desert','beach'], ['jungle','forest'],
+      ['prison','police station'], ['mall','market'],
+      ['harbor','port'], ['bridge','tunnel']
+    ],
+    hard: [
+      ['sanctuary','temple'], ['observatory','planetarium'],
+      ['mausoleum','tomb'], ['colosseum','amphitheater'],
+      ['archipelago','peninsula'], ['monastery','convent'],
+      ['metropolis','megalopolis'], ['chateau','villa'],
+      ['catacombs','underground'], ['citadel','fortress'],
+      ['embassy','consulate'], ['bazaar','marketplace']
+    ]
+  },
+
+  abstract: {
+    easy: [
+      ['happy','sad'], ['fast','slow'], ['hot','cold'],
+      ['big','small'], ['light','dark'], ['early','late']
+    ],
+    medium: [
+      ['freedom','control'], ['love','lust'], ['truth','lie'],
+      ['hope','fear'], ['success','failure'], ['power','influence'],
+      ['peace','war'], ['trust','doubt']
+    ],
+    hard: [
+      ['existence','consciousness'], ['morality','ethics'],
+      ['destiny','coincidence'], ['chaos','order'],
+      ['duality','polarity'], ['ego','identity'],
+      ['altruism','selfishness'], ['nihilism','absurdism']
+    ]
+  }
 };
 
 export function getRandomWordPair(category: string, difficulty: string, usedWords: string[]): [string, string] {
