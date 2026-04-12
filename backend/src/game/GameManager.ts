@@ -1,7 +1,7 @@
 import redisClient from '../redis/client';
 import { GameState, Player, RoomSettings, DescriptionEntry } from './types';
 import crypto from 'crypto';
-import { getRandomWord } from './constants';
+import { getRandomWordPair } from './constants';
 
 const STATE_PREFIX = 'game:';
 
@@ -230,22 +230,22 @@ export class GameManager {
         }
 
         if (!state.usedWords) state.usedWords = [];
-        const word = getRandomWord(state.settings.category, state.settings.difficulty, state.usedWords);
-        state.usedWords.push(word);
+        const wordPair = getRandomWordPair(state.settings.category, state.settings.difficulty, state.usedWords);
+        state.usedWords.push(wordPair[0], wordPair[1]);
 
         state.players.forEach(p => {
             if (imposters.includes(p.playerId)) {
                 p.isImposter = true;
                 if (state.settings.fakeHintMode) {
-                    p.fakeHint = state.settings.category; // Simple fake hint
+                    p.fakeHint = wordPair[1];
                 }
             } else {
-                p.word = word;
+                p.word = wordPair[0];
             }
         });
 
         state.imposterIds = imposters;
-        state.currentWord = word;
+        state.currentWord = wordPair[0];
         
         // Randomise turn order
         let turnOrder = state.players.filter(p => p.isConnected).map(p => p.playerId);

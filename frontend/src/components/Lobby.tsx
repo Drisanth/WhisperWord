@@ -126,6 +126,14 @@ export default function Lobby() {
                     <span className="font-mono text-white text-lg">{gameState.settings.multipleImposters ? 'Yes' : 'No'}</span>
                 )}
              </div>
+             <div className="flex justify-between items-center pt-3 border-t border-white/5 mt-3">
+                <span className="font-medium text-zinc-400">Imposter Decoy Hint</span>
+                {isHost ? (
+                    <input type="checkbox" checked={gameState.settings.fakeHintMode} onChange={e => socket?.emit('update_settings', { roomId, playerId, settings: { fakeHintMode: e.target.checked } })} className="w-5 h-5 accent-rose-500 rounded cursor-pointer" />
+                ) : (
+                    <span className="font-mono text-white text-lg">{gameState.settings.fakeHintMode ? 'Yes' : 'No'}</span>
+                )}
+             </div>
           </div>
         </div>
 

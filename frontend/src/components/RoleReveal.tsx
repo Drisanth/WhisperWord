@@ -41,10 +41,14 @@ export default function RoleReveal() {
               <div className="bg-rose-600/10 border border-rose-500/30 p-10 md:p-16 rounded-[40px] w-full shadow-[0_0_120px_rgba(225,29,72,0.2)]">
                 <h1 className="text-5xl md:text-8xl font-black text-rose-500 mb-4 tracking-tighter drop-shadow-2xl">IMPOSTER</h1>
                 <p className="text-xl md:text-2xl text-rose-200/70 font-medium">Blend in. Don't get caught.</p>
-                {myPlayer.fakeHint && (
+                {myPlayer.fakeHint ? (
+                  <div className="mt-10 p-6 bg-black/60 rounded-2xl border border-rose-900/50 backdrop-blur-md shadow-inner">
+                     <p className="text-rose-400/80 text-sm font-bold uppercase tracking-widest mb-2">Decoy Hint Word</p>
+                     <p className="text-3xl text-rose-300 font-serif italic drop-shadow">{myPlayer.fakeHint}</p>
+                  </div>
+                ) : (
                   <div className="mt-10 p-6 bg-black/60 rounded-2xl border border-rose-900/50 backdrop-blur-md">
-                     <p className="text-rose-400/80 text-sm font-bold uppercase tracking-widest mb-2">Category Hint</p>
-                     <p className="text-3xl text-white font-serif italic">{myPlayer.fakeHint}</p>
+                     <p className="text-rose-400/80 text-sm font-bold uppercase tracking-widest">You have no hint.</p>
                   </div>
                 )}
               </div>
