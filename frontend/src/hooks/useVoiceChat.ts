@@ -51,7 +51,7 @@ export function useVoiceChat(socket: Socket | null, roomId: string | undefined, 
         if (!audioRefs.current[peerId]) {
            const audio = new Audio();
            audio.autoplay = true;
-           audio.playsInline = true; // Required for mobile WebRTC
+           audio.setAttribute('playsinline', 'true'); // Required for mobile WebRTC, bypass TS lint
            audioRefs.current[peerId] = audio;
         }
         audioRefs.current[peerId].srcObject = event.streams[0];
